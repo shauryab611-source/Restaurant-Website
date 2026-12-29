@@ -1,0 +1,25 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>मेन्यू</title><link rel="stylesheet" href="style.css"></head><body><header><h1 id="name"></h1><div id="sub"></div></header>
+<main><div id="status" role="status"></div><div id="menu"></div><div id="cart"></div></main>
+<script src="config.js"></script><script src="db.js"></script>
+<script>
+const table=Math.min(100,Math.max(1,parseInt(new URLSearchParams(location.search).get("table"),10)||1));
+let cart={},api,busy=false;
+document.title=RESTAURANT; document.getElementById("name").textContent=RESTAURANT;
+sub.textContent="टेबल "+table+(LIVE?"":" (डेमो मोड)");
+function change(n,d){cart[n]=Math.min(99,(cart[n]||0)+d);if(cart[n]<=0)delete cart[n];render()}
+function render(){
+  menu.innerHTML=Object.entries(MENU).map(([c,list])=>"<h2>"+c+"</h2>"+list.map(([n,p])=>`<div class="card row"><div>${n}<div class="mute">₹${p}</div></div><div>${cart[n]?`<button onclick="change('${n}',-1)" aria-label="कम करें">−</button> ${cart[n]} `:""}<button onclick="change('${n}',1)">${cart[n]?"+":"जोड़ें"}</button></div></div>`).join("")).join("");
+  const b=bill(cart);
+  document.getElementById("cart").innerHTML=b.sub?`<div class="card">कुल ₹${b.sub}<div class="hot">${DISCOUNT}% छूट −₹${b.off}</div><b>देने हैं ₹${b.total}</b><button class="main wide" onclick="place()" ${busy||!api?"disabled":""}>ऑर्डर करें</button></div>`:"";
+}
+const TEXT={new:"भेज दिया गया, स्वीकार होने का इंतज़ार है",accepted:"स्वीकार हो गया, खाना बन रहा है",done:"तैयार है",rejected:"स्वीकार नहीं हुआ, कृपया वेटर से बात करें"};
+function track(id){api.watchOne(id,o=>{if(o)document.getElementById("status").innerHTML=`<div class="card"><b>आपका ऑर्डर #${id.slice(-4)}</b><div>${TEXT[o.status]||""}</div></div>`})}
+async function place(){
+  if(busy)return; busy=true; render();
+  try{const id=await api.add({table,items:{...cart}});cart={};track(id);scrollTo(0,0)}
+  catch(e){alert("ऑर्डर नहीं गया। दोबारा कोशिश करें या वेटर को बताएँ।")}
+  busy=false; render();
+}
+render();
+connect().then(a=>{api=a;render()}).catch(()=>alert("सर्वर से जुड़ नहीं पाए। पेज दोबारा खोलें।"));
+</script></body></html>
