@@ -1,0 +1,17 @@
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17251f;--mute:#5d6e66;--brand:#0d5c46;--on:#fff;--hot:#b83a22;--line:#dae3dd;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1915;--card:#18261f;--ink:#e9f1ec;--mute:#9cb0a6;--brand:#63cfa5;--on:#07201a;--hot:#ff8f78;--line:#2a3f35;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Devanagari",system-ui,sans-serif}
+header{background:var(--brand);color:var(--on);padding:20px 16px;text-align:center}
+h1{margin:0;font-size:1.7rem}
+main{max-width:620px;margin:auto;padding:12px 16px 40px}
+h2{font-size:1.1rem;color:var(--brand);margin:24px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mute{color:var(--mute)}.hot{color:var(--hot)}
+button,input{font:inherit;border-radius:8px;border:1px solid var(--brand);padding:8px 14px}
+button{background:none;color:var(--brand);cursor:pointer}
+button.main{background:var(--brand);color:var(--on)}
+button.wide,input{width:100%;margin-top:8px}
+input{background:var(--card);color:var(--ink)}
+[hidden]{display:none!important}
