@@ -1,0 +1,26 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>एडमिन</title><link rel="stylesheet" href="style.css"></head><body><header><h1 id="name"></h1><div id="sub"></div></header>
+<main>
+<div id="login" class="card" hidden><input id="email" type="email" placeholder="ईमेल"><input id="pass" type="password" placeholder="पासवर्ड"><button class="main wide" id="go">लॉगिन करें</button></div>
+<button id="sound" class="wide">आवाज़ चालू करें</button><div id="list"></div></main>
+<script src="config.js"></script><script src="db.js"></script>
+<script>
+let api,ctx,seen=new Set(),watching=false;
+document.getElementById("name").textContent=RESTAURANT; sub.textContent="एडमिन"+(LIVE?"":" (डेमो मोड)");
+sound.onclick=()=>{ctx=new AudioContext();sound.hidden=true;beep()};
+function beep(){if(!ctx)return;const o=ctx.createOscillator();o.connect(ctx.destination);o.frequency.value=880;o.start();o.stop(ctx.currentTime+.3)}
+const set=(id,s)=>api.setStatus(id,s).catch(()=>alert("बदलाव सेव नहीं हुआ।"));
+function card(o){
+  const b=bill(o.items),id=String(o.id).replace(/\W/g,"");
+  const btn=(s,t,c="")=>`<button class="${c}" onclick="set('${id}','${s}')">${t}</button>`;
+  return `<div class="card"><b>टेबल ${Number(o.table)}</b> <span class="mute">#${id.slice(-4)}</span>${b.lines.map(([n,q])=>`<div>${n} × ${q}</div>`).join("")}<div class="row"><b>₹${b.total}</b><div>${o.status==="new"?btn("rejected","मना करें")+" "+btn("accepted","Accept करें","main"):btn("done","तैयार","main")}</div></div></div>`;
+}
+function show(orders){
+  const fresh=orders.filter(o=>o.status==="new");
+  if(fresh.some(o=>!seen.has(o.id)))beep();
+  fresh.forEach(o=>seen.add(o.id));
+  const part=(t,a)=>`<h2>${t} (${a.length})</h2>`+(a.map(card).join("")||'<p class="mute">कोई ऑर्डर नहीं</p>');
+  list.innerHTML=part("नए ऑर्डर",fresh)+part("बन रहे हैं",orders.filter(o=>o.status==="accepted"));
+}
+go.onclick=()=>api&&api.login(email.value,pass.value).catch(()=>alert("ईमेल या पासवर्ड गलत है।"));
+connect().then(a=>{api=a;a.onUser(ok=>{login.hidden=ok;if(ok&&!watching){watching=true;a.watchAll(show)}})}).catch(()=>alert("सर्वर से जुड़ नहीं पाए।"));
+</script></body></html>
